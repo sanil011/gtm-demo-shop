@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GTM Demo Shop: e-commerce tracking with GTM, server-side GTM & Google tag gateway
 
-## Getting Started
+**Live demo:** https://gtm-demo-shop.vercel.app
 
-First, run the development server:
+A small Next.js shop I built to learn analytics tracking. It sends `add_to_cart`, `remove_from_cart` and `purchase` events through web GTM, then server-side GTM on Stape, and finally to GA4. The GTM script itself is loaded through Google tag gateway.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Architecture
+
+**Event data**
+
+```
+App dataLayer.push → Web GTM (GTM-XXXXXXX) → Server GTM on Stape (<your-stape-domain>) → GA4 (G-XXXXXXXXXX)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+**GTM script**
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+/metrics on the shop domain → proxy.ts → gtm-xxxxxxx.fps.goog
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+![Architecture](docs/screenshots/architecture.png)
 
-## Learn More
+## What's implemented
 
-To learn more about Next.js, take a look at the following resources:
+- **Typed dataLayer events:** [lib/track.ts](lib/track.ts) pushes `{ ecommerce: null }` before each event, then the event in GA4's recommended ecommerce format.
+- **Web GTM:** Custom Event triggers, Data Layer Variables and GA4 Event tags.
+- **Server-side GTM on Stape:** a GA4 client and a GA4 forward tag. The Google tag points to the server with `server_container_url`.
+- **Google tag gateway:** [proxy.ts](proxy.ts) rewrites `/metrics` to `gtm-xxxxxxx.fps.goog` and passes the visitor's location headers from Vercel. [app/layout.tsx](app/layout.tsx) loads GTM from there using `gtmScriptUrl`.
+- **Live events panel:** shows every dataLayer push on the page ([lib/events-context.tsx](lib/events-context.tsx), [components/EventsPanel.tsx](components/EventsPanel.tsx)).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Event deduplication
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `add_to_cart` gets a `crypto.randomUUID()` as `event_id`, created once at click time, so the browser and server copies share it.
+- `purchase` uses the order ID as both `event_id` and `transaction_id`. The order is marked as tracked, so refreshing the order page doesn't fire it again ([components/OrderView.tsx](components/OrderView.tsx), [lib/order.ts](lib/order.ts)).
 
-## Deploy on Vercel
+## How I verified it
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. `dataLayer` in the browser console
+2. GTM Preview mode
+3. DevTools Network: `gtm.js` loads from `/metrics`, and `collect` requests go to the stape.io URL
+4. Server container Preview
+5. GA4 DebugView
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+![GTM Preview](docs/screenshots/gtm-preview.png)
+![Network](docs/screenshots/network.png)
+![Server Preview](docs/screenshots/server-preview.png)
+![GA4 DebugView](docs/screenshots/debugview.png)
+
+## A bug I fixed
+
+The GTM tags showed as "fired", but nothing reached GA4. I had used the data stream's Stream ID with "G-" in front (`G-1234567890`) instead of the Measurement ID (`G-XXXXXXXXXX`). Lesson: check the data at the destination, not only in GTM.
+
+## Run locally
+
+```bash
+cp .env.example .env.local   # then set NEXT_PUBLIC_GTM_ID
+npm install
+npm run dev
+```
+
+## Tech stack
+
+Next.js 16, TypeScript, Tailwind CSS v4, Google Tag Manager (web + server), Stape, GA4, Vercel.
+
+## About
+
+I built this to learn the basics of GTM and server-side tracking.
