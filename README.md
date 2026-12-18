@@ -50,10 +50,6 @@ App dataLayer.push → Web GTM (GTM-XXXXXXX) → Server GTM on Stape (<your-stap
 ![GA4 DebugView](docs/screenshots/debugview.png)
 -->
 
-## A bug I fixed
-
-The GTM tags showed as "fired", but nothing reached GA4. I had used the data stream's Stream ID with "G-" in front (`G-1234567890`) instead of the Measurement ID (`G-XXXXXXXXXX`). Lesson: check the data at the destination, not only in GTM.
-
 ## Run locally
 
 ```bash
