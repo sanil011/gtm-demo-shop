@@ -18,7 +18,7 @@ App dataLayer.push → Web GTM (GTM-XXXXXXX) → Server GTM on Stape (<your-stap
 /metrics on the shop domain → proxy.ts → gtm-xxxxxxx.fps.goog
 ```
 
-![Architecture](docs/screenshots/architecture.png)
+<!-- ![Architecture](docs/screenshots/architecture.png) -->
 
 ## What's implemented
 
@@ -41,10 +41,14 @@ App dataLayer.push → Web GTM (GTM-XXXXXXX) → Server GTM on Stape (<your-stap
 4. Server container Preview
 5. GA4 DebugView
 
+![gtm.js loaded from /metrics](docs/screenshots/network-gtm-script.png)
+![collect request to GA4](docs/screenshots/network-collect.png)
+
+<!--
 ![GTM Preview](docs/screenshots/gtm-preview.png)
-![Network](docs/screenshots/network.png)
 ![Server Preview](docs/screenshots/server-preview.png)
 ![GA4 DebugView](docs/screenshots/debugview.png)
+-->
 
 ## A bug I fixed
 
