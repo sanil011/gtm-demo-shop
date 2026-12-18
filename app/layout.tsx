@@ -28,13 +28,20 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
+  // Needs the full URL. When it is set, GTM loads through our /metrics gateway (see proxy.ts)
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
   return (
     <html
       lang="en"
       className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      {gtmId && <GoogleTagManager gtmId={gtmId} />}
+      {gtmId && (
+        <GoogleTagManager
+          gtmId={gtmId}
+          gtmScriptUrl={siteUrl ? `${siteUrl}/metrics/` : undefined}
+        />
+      )}
       <body className="flex min-h-full flex-col">
         <CartProvider>
           <EventsProvider>
